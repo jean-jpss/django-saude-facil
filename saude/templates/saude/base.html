@@ -1,0 +1,109 @@
+{% load static saude_extras %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17375e">
+  <title>{% block titulo %}Saúde Fácil{% endblock %}</title>
+  <link rel="icon" href="{% static 'saude/logo-saude-facil.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'saude/saude.css' %}">
+  <script>try{var l=localStorage.getItem('saude-letra');if(l==='grande'||l==='maior')document.documentElement.dataset.letra=l}catch(e){}</script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="estrutura">
+
+  <div class="lateral-fundo">
+    <aside class="lateral sobre-escuro">
+      <div class="lateral-marca">
+        {% marca 44 %}
+        <div><b>Saúde Fácil</b><span>Paciente</span></div>
+      </div>
+      <nav aria-label="Menu principal">
+        {% for item in menu_itens %}
+          {% if item.url %}
+            <a href="{{ item.url }}" class="lat-item{% if item.ativo %} ativo{% endif %}"{% if item.ativo %} aria-current="page"{% endif %}>{% icone item.icone %} {{ item.rotulo }}</a>
+          {% else %}
+            <span class="lat-item off" aria-disabled="true" title="Tela em desenvolvimento">{% icone item.icone %} {{ item.rotulo }}</span>
+          {% endif %}
+        {% endfor %}
+      </nav>
+      <div class="lateral-rodape">
+        <p class="nome">{{ paciente.usuario.nome }}</p>
+        <fieldset class="seletor-letra">
+          <legend>Tamanho da letra</legend>
+          <div>
+            <button type="button" data-letra-op="normal" aria-label="Letra normal" style="font-size:1rem">A</button>
+            <button type="button" data-letra-op="grande" aria-label="Letra grande" style="font-size:1.25rem">A</button>
+            <button type="button" data-letra-op="maior" aria-label="Letra muito grande" style="font-size:1.5rem">A</button>
+          </div>
+        </fieldset>
+      </div>
+    </aside>
+  </div>
+
+  <div class="coluna">
+    <header class="topo-movel">
+      <div class="marca-nome">{% marca 36 False %}<span>Saúde Fácil</span></div>
+      <button type="button" id="botao-letra" class="botao-letra">
+        {% icone 'letra' 22 %}<span class="txt">Letra</span>
+        <span class="pts" aria-hidden="true"><span class="pt"></span><span class="pt"></span><span class="pt"></span></span>
+      </button>
+    </header>
+    <main id="conteudo" class="principal">
+      {% block conteudo %}{% endblock %}
+    </main>
+  </div>
+
+  <nav class="barra-inferior" aria-label="Menu principal">
+    <ul>
+      {% for item in menu_itens %}{% if item.na_barra %}
+        <li>
+          {% if item.url %}
+            <a href="{{ item.url }}" class="bi-item{% if item.ativo %} ativo{% endif %}"{% if item.ativo %} aria-current="page"{% endif %}>
+              <span class="pilula">{% icone item.icone 24 %}</span><span class="rot">{{ item.rotulo }}</span>
+            </a>
+          {% else %}
+            <span class="bi-item off" aria-disabled="true" title="Tela em desenvolvimento">
+              <span class="pilula">{% icone item.icone 24 %}</span><span class="rot">{{ item.rotulo }}</span>
+            </span>
+          {% endif %}
+        </li>
+      {% endif %}{% endfor %}
+    </ul>
+  </nav>
+</div>
+
+<script>
+  /* Tamanho da letra: normal, grande ou muito grande, guardado no aparelho. */
+  (function () {
+    var ordem = ['normal', 'grande', 'maior'];
+    var nomes = {normal: 'normal', grande: 'grande', maior: 'muito grande'};
+    var raiz = document.documentElement;
+    function atual() { var l = raiz.dataset.letra; return ordem.indexOf(l) < 0 ? 'normal' : l; }
+    function atualizar() {
+      var l = atual(), prox = ordem[(ordem.indexOf(l) + 1) % ordem.length];
+      var b = document.getElementById('botao-letra');
+      if (b) {
+        b.setAttribute('aria-label', 'Tamanho da letra: ' + nomes[l] + '. Tocar muda para ' + nomes[prox] + '.');
+        b.querySelectorAll('.pt').forEach(function (p, i) { p.classList.toggle('on', i <= ordem.indexOf(l)); });
+      }
+      document.querySelectorAll('[data-letra-op]').forEach(function (x) {
+        x.setAttribute('aria-pressed', x.dataset.letraOp === l ? 'true' : 'false');
+      });
+    }
+    function aplicar(l) {
+      if (l === 'normal') delete raiz.dataset.letra; else raiz.dataset.letra = l;
+      try { localStorage.setItem('saude-letra', l); } catch (e) {}
+      atualizar();
+    }
+    var botao = document.getElementById('botao-letra');
+    if (botao) botao.addEventListener('click', function () { aplicar(ordem[(ordem.indexOf(atual()) + 1) % ordem.length]); });
+    document.querySelectorAll('[data-letra-op]').forEach(function (x) {
+      x.addEventListener('click', function () { aplicar(x.dataset.letraOp); });
+    });
+    atualizar();
+  })();
+</script>
+</body>
+</html>

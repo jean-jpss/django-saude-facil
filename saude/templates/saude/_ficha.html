@@ -1,0 +1,18 @@
+{% load saude_extras %}
+<div class="ficha">
+  <div class="canhoto">
+    <span>{{ f.partes.dia_semana_curto }}</span>
+    <span class="dia">{{ f.partes.dia }}</span>
+    <span>{{ f.partes.mes_curto }}</span>
+  </div>
+  <div class="ficha-corpo">
+    <div class="ficha-topo">
+      <span class="ficha-hora">{{ f.partes.hora }}</span>
+      {% if f.relativo %}<span class="pilula-relativa">{{ f.relativo }}</span>{% endif %}
+      {% if f.confirmada %}<span class="selo selo-confirmado">{% icone 'check' '1em' '2.5' %}Confirmada</span>{% endif %}
+    </div>
+    <p class="ficha-esp">{{ f.especialidade }}</p>
+    <p class="ficha-linha">{% icone 'estetoscopio' '1.05em' %}{{ f.profissional }}</p>
+    <p class="ficha-linha">{% icone 'clinica' '1.05em' %}{{ f.clinica }}</p>
+  </div>
+</div>

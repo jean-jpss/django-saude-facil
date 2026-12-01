@@ -1,0 +1,131 @@
+{% extends 'saude/base.html' %}
+{% load saude_extras %}
+{% block titulo %}Início | Saúde Fácil{% endblock %}
+
+{% block conteudo %}
+{% if not paciente %}
+  <div class="vazio-geral">
+    <h1>Nenhum paciente cadastrado</h1>
+    <p class="suave">Rode <code>python manage.py popular_banco</code> para carregar os dados de demonstração.</p>
+  </div>
+{% else %}
+
+  <header class="cab-pagina">
+    <p class="suave">{{ hoje_extenso }}</p>
+    <h1>Olá, {{ primeiro_nome }}</h1>
+  </header>
+
+  {# Ação principal: ver horários livres na hora foi o recurso mais pedido na pesquisa. #}
+  {% url 'agendar' as url_agendar %}
+  {% url 'minhas_consultas' as url_consultas %}
+  {% url 'guia' as url_guia %}
+  {% url 'rede_clinicas' as url_clinicas %}
+  {% url 'perfil' as url_perfil %}
+  {% if no_limite %}{% firstof url_consultas url_agendar as destino_marcar %}{% else %}{% firstof url_agendar as destino_marcar %}{% endif %}
+
+  <div class="grade-acoes">
+    {% if destino_marcar %}
+      <a href="{{ destino_marcar }}" class="acao acao-principal sobre-escuro">
+    {% else %}
+      <div class="acao acao-principal off" aria-disabled="true">
+    {% endif %}
+        {% icone 'calendarioMais' 32 %}
+        <span>
+          <strong>Marcar consulta</strong>
+          <span class="sub">Veja os horários livres agora</span>
+        </span>
+        {% if not destino_marcar %}<span class="breve">Em desenvolvimento</span>{% endif %}
+    {% if destino_marcar %}</a>{% else %}</div>{% endif %}
+
+    {% if url_guia %}
+      <a href="{{ url_guia }}" class="acao acao-sec">
+    {% else %}
+      <div class="acao acao-sec off" aria-disabled="true">
+    {% endif %}
+        {% icone 'duvida' 32 %}
+        <span>
+          <strong>Não sei qual médico procurar</strong>
+          <span class="sub">Responda uma pergunta e veja uma sugestão</span>
+        </span>
+        {% if not url_guia %}<span class="breve">Em desenvolvimento</span>{% endif %}
+    {% if url_guia %}</a>{% else %}</div>{% endif %}
+  </div>
+
+  {% if no_limite %}
+    <div class="aviso aviso-alerta" role="status">
+      {% icone 'alerta' '1.4em' %}
+      <div>
+        <b>Você já tem {{ limite }} consultas marcadas</b>
+        Esse é o limite por pessoa. Para marcar outra, cancele uma das consultas que você não vai usar.
+      </div>
+    </div>
+  {% endif %}
+
+  <section class="secao" aria-labelledby="t-proxima">
+    <div class="secao-cab">
+      <h2 id="t-proxima">Sua próxima consulta</h2>
+      {% if qtd_proximas > 1 and url_consultas %}
+        <a href="{{ url_consultas }}" class="link-forte">Ver todas ({{ qtd_proximas }})</a>
+      {% endif %}
+    </div>
+
+    {% if proxima %}
+      {% url 'detalhe_consulta' proxima.id as url_detalhe %}
+      {% if url_detalhe %}
+        <a href="{{ url_detalhe }}" class="ficha-link" aria-label="Consulta de {{ proxima.especialidade }}, {{ proxima.partes.dia_semana }}, {{ proxima.partes.dia }} de {{ proxima.partes.mes_nome }}, às {{ proxima.partes.hora }}. Ver detalhes.">
+          {% include 'saude/_ficha.html' with f=proxima %}
+        </a>
+      {% else %}
+        {% include 'saude/_ficha.html' with f=proxima %}
+      {% endif %}
+      <div class="acoes-ficha">
+        <a class="botao botao-sec" href="{{ proxima.mapa }}" target="_blank" rel="noopener noreferrer">{% icone 'mapa' '1.25em' %}<span>Como chegar</span></a>
+        <a class="botao botao-sec" href="{% url 'lembrete' proxima.id %}" download>{% icone 'sino' '1.25em' %}<span>Lembrete</span></a>
+      </div>
+    {% else %}
+      <div class="vazio">
+        <b>Você não tem consulta marcada.</b>
+        <p class="suave">Quando marcar, ela aparece aqui com dia, hora e endereço.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="secao" aria-labelledby="t-atalhos">
+    <div class="secao-cab"><h2 id="t-atalhos">Atalhos</h2></div>
+    <ul class="atalhos">
+      <li>
+        {% if url_consultas %}<a href="{{ url_consultas }}" class="atalho">{% else %}<div class="atalho off" aria-disabled="true">{% endif %}
+          <span class="bola">{% icone 'consultas' %}</span>
+          <span class="tx"><b>Minhas consultas</b><span>{{ texto_consultas }}</span></span>
+          {% if url_consultas %}<span class="suave">{% icone 'avancar' %}</span>{% else %}<span class="breve">Em desenvolvimento</span>{% endif %}
+        {% if url_consultas %}</a>{% else %}</div>{% endif %}
+      </li>
+      <li>
+        {% if url_clinicas %}<a href="{{ url_clinicas }}" class="atalho">{% else %}<div class="atalho off" aria-disabled="true">{% endif %}
+          <span class="bola">{% icone 'clinica' %}</span>
+          <span class="tx"><b>Clínicas e endereços</b><span>Horário de funcionamento, telefone e como chegar</span></span>
+          {% if url_clinicas %}<span class="suave">{% icone 'avancar' %}</span>{% else %}<span class="breve">Em desenvolvimento</span>{% endif %}
+        {% if url_clinicas %}</a>{% else %}</div>{% endif %}
+      </li>
+      <li>
+        {% if url_perfil %}<a href="{{ url_perfil }}" class="atalho">{% else %}<div class="atalho off" aria-disabled="true">{% endif %}
+          <span class="bola">{% icone 'letra' %}</span>
+          <span class="tx"><b>Meus dados e tamanho da letra</b><span>Alterar telefone, e-mail e aparência</span></span>
+          {% if url_perfil %}<span class="suave">{% icone 'avancar' %}</span>{% else %}<span class="breve">Em desenvolvimento</span>{% endif %}
+        {% if url_perfil %}</a>{% else %}</div>{% endif %}
+      </li>
+    </ul>
+  </section>
+
+  {# Só existe nesta versão Django: troca o paciente enquanto a tela de login não é integrada. #}
+  <form method="get" class="demo" aria-label="Trocar paciente de demonstração">
+    <label for="sel-paciente">Paciente de demonstração</label>
+    <p>Disponível só nesta versão, até a tela de login ser integrada.</p>
+    <select id="sel-paciente" name="paciente" onchange="this.form.submit()">
+      {% for p in todos_pacientes %}
+        <option value="{{ p.pk }}"{% if p.pk == paciente.pk %} selected{% endif %}>{{ p.usuario.nome }}</option>
+      {% endfor %}
+    </select>
+  </form>
+{% endif %}
+{% endblock %}

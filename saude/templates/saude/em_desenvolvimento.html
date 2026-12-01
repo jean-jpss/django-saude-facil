@@ -1,0 +1,11 @@
+{% extends 'saude/base.html' %}
+{% load saude_extras %}
+{% block titulo %}{{ titulo }} | Saúde Fácil{% endblock %}
+{% block conteudo %}
+  <header class="cab-pagina"><h1>{{ titulo }}</h1></header>
+  <div class="vazio">
+    <b>Esta tela está em desenvolvimento.</b>
+    <p class="suave">{% if responsavel %}Responsável: {{ responsavel }}. {% endif %}Ela entra no projeto Django quando for entregue.</p>
+  </div>
+  <p style="margin-top:1rem"><a href="{% url 'inicio' %}" class="botao botao-sec">{% icone 'inicio' '1.25em' %}<span>Voltar ao início</span></a></p>
+{% endblock %}
